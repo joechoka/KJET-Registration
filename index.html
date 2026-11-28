@@ -101,7 +101,7 @@
   {
     const CONFIG={
       supabaseUrl:'https://lhxzkqhvzcwoouidubao.supabase.co',
-      supabaseAnonKey:'PASTE_SUPABASE_ANON_KEY'
+      supabaseAnonKey:'sb_publishable_xS_HqOxetHiXDxzCmeWlXA_cS2frAys'
     };
     const fields=['name','position','idNo','gender','dob','phone','email','county','subCounty','ward','landmark','postalAddress','postalCode','business','activity','annualTurnover','projectedTurnover','actualEmployees','projectedEmployees'];
     const $=id=>document.getElementById(id);
@@ -171,7 +171,6 @@
           method:'POST',
           headers:{
             apikey:CONFIG.supabaseAnonKey,
-            Authorization:'Bearer '+CONFIG.supabaseAnonKey,
             'Content-Type':'application/json',
             Prefer:'return=minimal'
           },
