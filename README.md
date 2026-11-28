@@ -1,36 +1,23 @@
 # VOFA member registration
 
-The static page uses Google Sign-In and a Google Apps Script endpoint to save member records to a private Google Sheet. Members can submit or update the row associated with their verified Google account. The page does not load or display the shared register.
+The public GitHub Pages form sends submissions to a Supabase PostgreSQL database. Members do not need Google or another account. The public API key can insert validated records, but database row-level security grants it no read, update, or delete access. The register keeper views submissions in the Supabase dashboard.
 
-## Configure Google Sign-In
+## Set up the database
 
-1. In Google Cloud Console, configure the OAuth consent screen for the member-registration app.
-2. Create an OAuth client ID with application type **Web application**.
-3. Add `https://joechoka.github.io` as an authorized JavaScript origin.
-4. Copy the client ID. It is a public identifier, not a client secret.
+1. Sign in to [Supabase](https://supabase.com/) with the account that should own the register (for example, `joechoka@gmail.com`) and create a project.
+2. Keep the Supabase project and its dashboard access private. Use a strong database password and enable two-factor authentication on the owner account.
+3. In the project, open **SQL Editor**, paste and run [`supabase/schema.sql`](./supabase/schema.sql).
+4. Open **Project Settings → API** and copy the **Project URL** and the legacy **anon/public key**. These two values are intended to be used by a public browser page. Never use or publish the `service_role` or secret key.
+5. In [`index.html`](./index.html), replace `PASTE_SUPABASE_PROJECT_URL` and `PASTE_SUPABASE_ANON_KEY` in the `CONFIG` object with those values.
+6. Commit and push `index.html` to `main`. GitHub Pages will publish the configured form.
+7. Test a submission using non-sensitive test data. In Supabase, open **Table Editor → member_submissions** and confirm the row appears. Keep member data out of GitHub.
 
-## Configure the private sheet and saving endpoint
+## Viewing and managing the register
 
-1. Keep the spreadsheet private to register keepers. Anyone with access to the spreadsheet can read the member records.
-2. From the spreadsheet URL, copy the ID between `/d/` and `/edit`.
-3. Create a standalone project at [Google Apps Script](https://script.google.com/).
-4. Replace its `Code.gs` with the contents of this repository's `Code.gs`.
-5. In **Project Settings > Script properties**, add:
-   - `VOFA_SPREADSHEET_ID`: the spreadsheet ID from step 2.
-   - `VOFA_GOOGLE_CLIENT_ID`: the OAuth client ID from the previous section.
-   - `VOFA_SHEET_NAME`: `Member Submissions` (optional; this is the default).
-6. Deploy the Apps Script as a web app:
-   - **Execute as:** your account (the account that can edit the private spreadsheet).
-   - **Who has access:** Anyone.
-   - Authorize the requested Google Sheets and external-request permissions.
-7. Copy the deployed web-app URL. It must start with `https://script.google.com/macros/s/` and end with `/exec`.
-8. In `index.html`, replace `PASTE_GOOGLE_OAUTH_CLIENT_ID` and `PASTE_APPS_SCRIPT_WEB_APP_URL` in the `CONFIG` object with the OAuth client ID and deployed URL.
-9. Commit and push the updated `index.html` to the `main` branch. GitHub Pages will publish it.
+Sign in to the Supabase dashboard with the project owner account and open **Table Editor → member_submissions**. Do not make the table or project public. Members cannot read the table through the form. To delete a test row or manage submissions, use the dashboard.
 
-The endpoint accepts submissions only when Google verifies the ID token for the configured OAuth client. It validates required fields and consent, then inserts or updates the row for that verified Google email. The endpoint does not return spreadsheet data to members.
+## Public submission and privacy
 
-## Access and privacy
+This version intentionally has no member sign-in. Anyone who can reach the form can attempt to submit; there is no identity verification, and the public endpoint may receive spam. National ID uniqueness and database validation prevent common duplicate or malformed submissions, while row-level security prevents the public page from reading records. If access must be limited to known members, use individually authenticated accounts or add a server-verified CAPTCHA before sharing the form.
 
-This configuration allows any Google account to register, as requested. The Google account email is saved alongside the member details. The spreadsheet itself must remain private; do not make it public or share it with all members. Members can only submit or update their own record through the page, while register keepers manage the complete register directly in Google Sheets.
-
-Do not add OAuth client secrets, private keys, or other credentials to this repository. If Google Cloud does not permit the GitHub Pages origin for the OAuth client, use a custom domain you control for the site and register that origin instead.
+The form collects personal information. Share its purpose with members, collect only details needed for VOFA registration, limit dashboard access to register keepers, and agree how long data is retained and how deletion requests are handled.

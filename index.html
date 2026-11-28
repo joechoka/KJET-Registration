@@ -5,9 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#173f25">
   <title>VOFA Member Registration</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root{color-scheme:light;--bg:#f7f6f1;--paper:#fff;--ink:#18221a;--mute:#5b675d;--line:#dfe3d8;--green:#1f5c34;--deep:#173f25;--gold:#e8b62c;--red:#b3261e}
     *{box-sizing:border-box}
@@ -55,13 +52,8 @@
   </header>
   <main>
     <h2 id="formTitle">Register a member</h2>
-    <p class="lede">Sign in with your Google account to register or update your member details. Fields marked <span class="req">*</span> are required.</p>
-    <div id="setupMsg" class="notice" role="status">Loading secure sign-in…</div>
-    <div class="row" style="margin-bottom:18px">
-      <div id="googleSignIn"></div>
-      <button type="button" id="signOutBtn" class="ghost hidden">Sign out</button>
-      <span id="signedInAs" class="hint"></span>
-    </div>
+    <p class="lede">Complete your details below. Fields marked <span class="req">*</span> are required.</p>
+    <div id="setupMsg" class="notice" role="status">Submissions are saved to the private VOFA member register.</div>
     <form id="memberForm" class="card" novalidate>
       <fieldset>
         <legend>Personal details</legend>
@@ -105,22 +97,14 @@
       <div id="formMsg" role="status" aria-live="polite"></div>
     </form>
   </main>
-  <form id="requestForm" method="post" target="submitFrame" hidden>
-    <input id="requestToken" name="token">
-    <input id="requestData" name="payload">
-    <input id="requestNonce" name="nonce">
-  </form>
-  <iframe id="submitFrame" name="submitFrame" title="Secure registration response" hidden></iframe>
   <script>
   {
     const CONFIG={
-      googleClientId:'14650149613-v7rpkb4o1m0a8gk1geegtg8equ381f8v.apps.googleusercontent.com',
-      appsScriptUrl:'PASTE_APPS_SCRIPT_WEB_APP_URL'
+      supabaseUrl:'PASTE_SUPABASE_PROJECT_URL',
+      supabaseAnonKey:'PASTE_SUPABASE_ANON_KEY'
     };
     const fields=['name','position','idNo','gender','dob','phone','email','county','subCounty','ward','landmark','postalAddress','postalCode','business','activity','annualTurnover','projectedTurnover','actualEmployees','projectedEmployees'];
     const $=id=>document.getElementById(id);
-    let idToken='',pendingNonce='';
-
     function showMessage(el,text,ok=false){
       el.replaceChildren();
       const d=document.createElement('div');
@@ -132,109 +116,89 @@
       $('setupMsg').textContent=text;
       $('setupMsg').className=isError?'msg err':'notice';
     }
-    function setSignedIn(credential){
-      try{
-        const payload=JSON.parse(atob(credential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));
-        if(!payload.email||payload.email_verified!==true)throw new Error('Google did not verify an email for this account.');
-        idToken=credential;
-        $('signedInAs').textContent='Signed in as '+payload.email;
-        $('signOutBtn').classList.remove('hidden');
-        $('saveBtn').disabled=false;
-        setSetupMessage('Your Google account is signed in. Your submission will be saved privately to the VOFA register.');
-      }catch(err){
-        idToken='';
-        showMessage($('formMsg'),err.message||'Google sign-in could not be verified.');
-      }
-    }
-    function initializeGoogleSignIn(){
-      const clientId=CONFIG.googleClientId;
-      if(!clientId||clientId.startsWith('PASTE_')){
-        setSetupMessage('Google sign-in is not configured yet. The register keeper must complete the setup steps in README.md.',true);
-        return;
-      }
-      if(!CONFIG.appsScriptUrl||CONFIG.appsScriptUrl.startsWith('PASTE_')){
-        setSetupMessage('Secure saving is not configured yet. The register keeper must deploy the saving endpoint and add its URL.',true);
-        return;
-      }
-      let endpoint;
-      try{
-        endpoint=new URL(CONFIG.appsScriptUrl);
-      }catch(err){
-        setSetupMessage('The saving endpoint URL is invalid. Check the setup instructions.',true);
-        return;
-      }
-      if(endpoint.origin!=='https://script.google.com'||!/^\/macros\/s\/[^/]+\/exec$/.test(endpoint.pathname)){
-        setSetupMessage('The saving endpoint must be a Google Apps Script web-app URL ending in /exec.',true);
-        return;
-      }
-      google.accounts.id.initialize({client_id:clientId,callback:response=>setSignedIn(response.credential)});
-      google.accounts.id.renderButton($('googleSignIn'),{type:'standard',theme:'outline',size:'large',text:'signin_with',shape:'rectangular'});
-      setSetupMessage('Sign in with Google to register or update your details.');
-    }
-    function loadGoogleIdentity(){
-      const s=document.createElement('script');
-      s.src='https://accounts.google.com/gsi/client';
-      s.async=true;
-      s.defer=true;
-      s.onload=initializeGoogleSignIn;
-      s.onerror=()=>setSetupMessage('Google sign-in could not load. Check your connection and reload.',true);
-      document.head.appendChild(s);
+    function isConfigured(){
+      return CONFIG.supabaseUrl&&!CONFIG.supabaseUrl.startsWith('PASTE_')&&
+        CONFIG.supabaseAnonKey&&!CONFIG.supabaseAnonKey.startsWith('PASTE_');
     }
     function clearForm(){
       $('memberForm').reset();
       $('formMsg').replaceChildren();
     }
     $('clearBtn').addEventListener('click',clearForm);
-    $('signOutBtn').addEventListener('click',()=>{
-      idToken='';
-      $('signedInAs').textContent='';
-      $('signOutBtn').classList.add('hidden');
-      $('saveBtn').disabled=true;
-      if(window.google?.accounts?.id)google.accounts.id.disableAutoSelect();
-      setSetupMessage('Sign in with Google to register or update your details.');
-    });
-    window.addEventListener('message',event=>{
-      const frame=$('submitFrame');
-      const result=event.data;
-      if(event.source!==frame.contentWindow||!result||result.type!=='vofa-save-result'||result.nonce!==pendingNonce)return;
-      pendingNonce='';
-      $('saveBtn').disabled=false;
-      if(result.ok){
-        showMessage($('formMsg'),'Your details were saved to the VOFA shared register.',true);
-        clearForm();
-      }else{
-        showMessage($('formMsg'),result.message||'The register could not save your details. Please try again.');
-      }
-    });
-    $('memberForm').addEventListener('submit',event=>{
+    $('memberForm').addEventListener('submit',async event=>{
       event.preventDefault();
-      if(!idToken)return showMessage($('formMsg'),'Sign in with Google before saving your registration.');
+      if(!isConfigured())return showMessage($('formMsg'),'Saving is not configured yet. Contact the VOFA register keeper.');
       if(!$('consent').checked)return showMessage($('formMsg'),'Please confirm the member’s consent before saving.');
       const data={};
       for(const name of fields)data[name]=$(name).value.trim();
       if(!data.name||!data.idNo||!data.phone)return showMessage($('formMsg'),'Please add your full name, national ID number, and phone number.');
+      if(data.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email))return showMessage($('formMsg'),'Enter a valid contact email address.');
       if(data.annualTurnover&&!/^\d+(\.\d{1,2})?$/.test(data.annualTurnover))return showMessage($('formMsg'),'Annual turnover must be a valid number.');
       if(data.projectedTurnover&&!/^\d+(\.\d{1,2})?$/.test(data.projectedTurnover))return showMessage($('formMsg'),'Projected turnover must be a valid number.');
       if(data.actualEmployees&&!/^\d+$/.test(data.actualEmployees))return showMessage($('formMsg'),'Current employees must be a whole number.');
       if(data.projectedEmployees&&!/^\d+$/.test(data.projectedEmployees))return showMessage($('formMsg'),'Projected employees must be a whole number.');
-      data.consent=true;
-      pendingNonce=crypto.randomUUID();
-      $('requestToken').value=idToken;
-      $('requestData').value=JSON.stringify(data);
-      $('requestNonce').value=pendingNonce;
-      $('requestForm').action=CONFIG.appsScriptUrl;
+      if(Number(data.annualTurnover)>999999999999.99)return showMessage($('formMsg'),'Annual turnover is too large.');
+      if(Number(data.projectedTurnover)>999999999999.99)return showMessage($('formMsg'),'Projected turnover is too large.');
+      if(Number(data.actualEmployees)>2147483647)return showMessage($('formMsg'),'Current employees is too large.');
+      if(Number(data.projectedEmployees)>2147483647)return showMessage($('formMsg'),'Projected employees is too large.');
+      const record={
+        full_name:data.name,
+        position:data.position,
+        national_id:data.idNo,
+        gender:data.gender||null,
+        date_of_birth:data.dob||null,
+        phone_number:data.phone,
+        contact_email:data.email||null,
+        county:data.county,
+        sub_county:data.subCounty,
+        ward:data.ward,
+        landmark:data.landmark,
+        postal_address:data.postalAddress,
+        postal_code:data.postalCode,
+        business_type:data.business,
+        main_activity:data.activity,
+        annual_turnover:data.annualTurnover?Number(data.annualTurnover):null,
+        projected_turnover:data.projectedTurnover?Number(data.projectedTurnover):null,
+        current_employees:data.actualEmployees?Number(data.actualEmployees):null,
+        projected_employees:data.projectedEmployees?Number(data.projectedEmployees):null,
+        consent:true
+      };
       $('saveBtn').disabled=true;
-      showMessage($('formMsg'),'Saving your details securely…',true);
-      $('requestForm').submit();
-      setTimeout(()=>{
-        if(pendingNonce){
-          pendingNonce='';
-          $('saveBtn').disabled=false;
-          showMessage($('formMsg'),'No confirmation was received from the register. Check your connection and try again.');
+      showMessage($('formMsg'),'Saving your details…',true);
+      try{
+        const base=CONFIG.supabaseUrl.replace(/\/+$/,'');
+        const response=await fetch(base+'/rest/v1/member_submissions',{
+          method:'POST',
+          headers:{
+            apikey:CONFIG.supabaseAnonKey,
+            Authorization:'Bearer '+CONFIG.supabaseAnonKey,
+            'Content-Type':'application/json',
+            Prefer:'return=minimal'
+          },
+          body:JSON.stringify(record)
+        });
+        if(!response.ok){
+          const error=await response.json().catch(()=>null);
+          if(error?.code==='23505'){
+            throw new Error('This national ID appears to be already registered. Contact the VOFA register keeper if you need help.');
+          }
+          throw new Error('The register could not accept this submission. Check your details and try again, or contact the VOFA register keeper.');
         }
-      },30000);
+        clearForm();
+        showMessage($('formMsg'),'Your details were saved to the private VOFA register.',true);
+      }catch(error){
+        showMessage($('formMsg'),error.message||'Could not reach the register. Check your connection and try again.');
+      }finally{
+        $('saveBtn').disabled=false;
+      }
     });
-    loadGoogleIdentity();
+    if(isConfigured()){
+      $('saveBtn').disabled=false;
+      setSetupMessage('Your submission is saved privately. Only the register keeper can view the member register.');
+    }else{
+      $('saveBtn').disabled=true;
+      setSetupMessage('Secure saving is not configured yet. The register keeper must complete the Supabase setup in README.md.',true);
+    }
   }
   </script>
 </body>
