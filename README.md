@@ -15,7 +15,7 @@ The static page uses Google Sign-In and a Google Apps Script endpoint to save me
 2. From the spreadsheet URL, copy the ID between `/d/` and `/edit`.
 3. Create a standalone project at [Google Apps Script](https://script.google.com/).
 4. Replace its `Code.gs` with the contents of this repository's `Code.gs`.
-5. In **Project Settings → Script properties**, add:
+5. In **Project Settings > Script properties**, add:
    - `VOFA_SPREADSHEET_ID`: the spreadsheet ID from step 2.
    - `VOFA_GOOGLE_CLIENT_ID`: the OAuth client ID from the previous section.
    - `VOFA_SHEET_NAME`: `Member Submissions` (optional; this is the default).
