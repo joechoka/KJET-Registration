@@ -1,259 +1,91 @@
-<!DOCTYPE html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>VOFA Member Register</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-/* VOICE: practical, warm, trustworthy — a farmers' group secretary's tool
-   IDEA: the co-operative's bound member ledger, ruled lines and a stamped total
-   PICTURE: the working form itself, then the ledger table with funder totals
-   COLOUR and TYPE: field green ground band, maize-gold accent, paper white; Fraunces titles, Public Sans body
-   LAYOUT: one calm form column; ledger view with totals strip, search, export */
-:root{color-scheme:light dark;
---bg:light-dark(#f7f6f1,#121612);--paper:light-dark(#ffffff,#1b211b);--ink:light-dark(#18221a,#e9efe6);
---mute:light-dark(#5b675d,#9fab9f);--line:light-dark(#dfe3d8,#2c352c);--green:light-dark(#1f5c34,#5fb47a);
---deep:light-dark(#173f25,#0c1f12);--gold:#e8b62c;--red:light-dark(#b3261e,#ff8a80)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif;overflow-x:clip}
-.band{padding:clamp(22px,4vw,48px) max(5vw,16px)}
-.wrap{max-width:1240px;margin:0 auto}
-header{background:var(--deep);color:#f3f6ef}
-header .wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between}
-h1{font:700 clamp(30px,5vw,46px)/1.05 Fraunces,Georgia,serif;margin:0;text-wrap:balance}
-h1 span{color:var(--gold)}
-header p{margin:6px 0 0;color:#c9d6c8;max-width:60ch}
-nav{display:flex;gap:6px;flex-wrap:wrap}
-nav a{color:#f3f6ef;text-decoration:none;padding:10px 16px;border-radius:999px;border:1px solid #ffffff40;font-weight:600;min-height:44px;display:inline-flex;align-items:center}
-nav a[aria-current=page]{background:var(--gold);color:#1b1a10;border-color:var(--gold)}
-h2{font:600 clamp(24px,3vw,32px)/1.1 Fraunces,Georgia,serif;margin:0 0 6px}
-.lede{color:var(--mute);margin:0 0 18px}
-.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,3vw,28px)}
-.formwrap{max-width:760px;margin:0 auto}
-fieldset{border:0;padding:0;margin:0 0 22px}
-legend{font-weight:700;color:var(--green);padding:0 0 8px;border-bottom:2px solid var(--line);width:100%;margin-bottom:12px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
-.full{grid-column:1/-1}
-label{display:block;font-weight:600;font-size:14px;margin-bottom:4px}
-label .req{color:var(--red)}
-input,select,textarea{width:100%;font:16px "Public Sans",system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:11px 12px;min-height:44px}
-textarea{min-height:150px;resize:vertical}
-input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
-.hint{font-size:13px;color:var(--mute);margin-top:3px}
-button{font:600 16px "Public Sans",system-ui,sans-serif;border-radius:10px;padding:11px 18px;min-height:44px;cursor:pointer;border:1px solid var(--green);background:var(--green);color:#fff}
-button.ghost{background:transparent;color:var(--green)}
-button.danger{background:transparent;color:var(--red);border-color:var(--red)}
-button:disabled{opacity:.5;cursor:not-allowed}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-details.paste{background:light-dark(#fff8e1,#262110);border:1px solid light-dark(#efd98c,#4a3f17);border-radius:12px;padding:12px 16px;margin-bottom:22px}
-details.paste summary{font-weight:700;cursor:pointer;min-height:32px}
-.consent{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:15px}
-.consent input{width:22px;min-height:22px;height:22px;flex:none;margin-top:2px}
-.msg{padding:12px 14px;border-radius:10px;margin-top:14px;font-weight:600}
-.msg.ok{background:light-dark(#e3f2e6,#16301d);color:var(--green)}
-.msg.err{background:light-dark(#fdecea,#3a1513);color:var(--red)}
-.totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:18px 0}
-.tot{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
-.tot b{display:block;font:700 clamp(24px,3.4vw,32px)/1.1 Fraunces,Georgia,serif;white-space:nowrap}
-.tot small{color:var(--mute);font-size:14px}
-.tot.hero{background:var(--deep);color:#f3f6ef;border-color:var(--deep)}.tot.hero small{color:#c9d6c8}.tot.hero b{color:var(--gold)}
-table{width:100%;border-collapse:collapse;background:var(--paper);font-size:14px}
-th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
-th{background:light-dark(#eef1e9,#202820);font-weight:700;white-space:nowrap}
-td.n,th.n{text-align:right;white-space:nowrap}
-.tablebox{border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.empty{padding:40px 16px;text-align:center;color:var(--mute)}
-.notice{background:var(--paper);border-left:4px solid var(--gold);padding:12px 16px;border-radius:8px;margin-bottom:16px}
-pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
-.hidden{display:none!important}
-@media(max-width:600px){.grid{grid-template-columns:minmax(0,1fr)}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600;color:var(--mute)}.stack td:empty{display:none}}
-@media(prefers-reduced-motion:no-preference){.msg{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(-4px)}}}
-</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
-
-<header class="band"><div class="wrap">
-  <div><h1>VOFA <span>Member Register</span></h1>
-  <p>Group member details for registration and funding applications.</p></div>
-  <nav><a href="#register" id="nav-register">Register a member</a><a href="#members" id="nav-members" class="hidden">Members &amp; export</a></nav>
-</div></header>
-
-<main>
-<section id="view-register" class="band"><div class="formwrap">
-  <h2 id="formTitle">Register a member</h2>
-  <p class="lede">Fill in one member at a time. Fields marked <span style="color:var(--red)">*</span> are required.</p>
-  <div id="connNote" class="notice">Connecting to the register…</div>
-
-  <details class="paste" id="pasteBox">
-    <summary>Paste a WhatsApp reply to fill the form automatically</summary>
-    <p class="hint">Copy the member's reply (the "Name: … Position: …" format) and paste it here, then press Fill form. Check the fields before saving.</p>
-    <textarea id="pasteText" aria-label="WhatsApp reply" placeholder="Name: James Mudava&#10;Position: Chair&#10;ID No: …"></textarea>
-    <div class="row" style="margin-top:10px"><button type="button" id="pasteBtn">Fill form</button><span id="pasteMsg" class="hint"></span></div>
-  </details>
-
-  <form id="f" class="card" novalidate>
-    <fieldset><legend>Personal details</legend><div class="grid">
-      <div class="full"><label for="name">Full name <span class="req">*</span></label><input id="name" required autocomplete="name"></div>
-      <div><label for="position">Position in group</label><input id="position" placeholder="e.g. Chair, Member"></div>
-      <div><label for="idNo">National ID No. <span class="req">*</span></label><input id="idNo" inputmode="numeric" required></div>
-      <div><label for="gender">Gender</label><select id="gender"><option value="">Select</option><option>Male</option><option>Female</option><option>Other</option></select></div>
-      <div><label for="dob">Date of birth</label><input id="dob" type="date"></div>
-      <div><label for="phone">Phone number <span class="req">*</span></label><input id="phone" type="tel" inputmode="tel" required placeholder="07XX XXX XXX"></div>
-      <div><label for="email">Email</label><input id="email" type="email" inputmode="email"></div>
-    </div></fieldset>
-
-    <fieldset><legend>Location</legend><div class="grid">
-      <div><label for="county">County</label><input id="county"></div>
-      <div><label for="subCounty">Sub-county</label><input id="subCounty"></div>
-      <div><label for="ward">Ward</label><input id="ward"></div>
-      <div><label for="landmark">Landmark</label><input id="landmark"></div>
-      <div><label for="postalAddress">Postal address (P.O. Box)</label><input id="postalAddress"></div>
-      <div><label for="postalCode">Postal code</label><input id="postalCode" inputmode="numeric"></div>
-    </div></fieldset>
-
-    <fieldset><legend>Business</legend><div class="grid">
-      <div><label for="business">Business type</label><input id="business" placeholder="e.g. Agro-Business"></div>
-      <div><label for="activity">Main activity</label><input id="activity" placeholder="e.g. Soya processing"></div>
-      <div><label for="annualTurnover">Annual turnover (KES)</label><input id="annualTurnover" inputmode="numeric"></div>
-      <div><label for="projectedTurnover">Projected turnover (KES)</label><input id="projectedTurnover" inputmode="numeric"></div>
-      <div><label for="actualEmployees">Current employees</label><input id="actualEmployees" inputmode="numeric"></div>
-      <div><label for="projectedEmployees">Projected employees</label><input id="projectedEmployees" inputmode="numeric"></div>
-    </div></fieldset>
-
-    <label class="consent"><input type="checkbox" id="consent"> <span>The member agrees that VOFA may keep these details and share them with prospective funders and partners for financing purposes, in line with the Kenya Data Protection Act, 2019. <span class="req" style="color:var(--red)">*</span></span></label>
-
-    <div class="row" style="margin-top:20px">
-      <button type="submit" id="saveBtn">Save member</button>
-      <button type="button" class="ghost" id="clearBtn">Clear form</button>
-      <button type="button" class="ghost hidden" id="cancelEdit">Cancel edit</button>
-    </div>
-    <div id="formMsg" role="status" aria-live="polite"></div>
-  </form>
-</div></section>
-
-<section id="view-members" class="band hidden"><div class="wrap">
-  <h2>Members &amp; export</h2>
-  <p class="lede">Only you (and editors you share with) can see this list.</p>
-  <div class="totals" id="totals"></div>
-  <div class="row" style="margin-bottom:14px">
-    <input id="q" type="search" placeholder="Search name, ID, county, activity…" aria-label="Search members" style="flex:1 1 260px">
-    <button type="button" id="dlCsv">Download for Excel (CSV)</button>
-    <button type="button" class="ghost" id="copyTsv">Copy table</button>
-  </div>
-  <div id="exportMsg" role="status" aria-live="polite"></div>
-  <div class="tablebox scroll"><table class="stack" id="tbl">
-    <thead><tr><th>Name</th><th>Position</th><th>ID No.</th><th>Gender</th><th>Phone</th><th>County / Ward</th><th>Activity</th><th class="n">Turnover (KES)</th><th class="n">Projected (KES)</th><th class="n">Jobs now → planned</th><th></th></tr></thead>
-    <tbody id="tbody"></tbody>
-  </table><div id="emptyTbl" class="empty">No members saved yet. Register the first one, or paste a WhatsApp reply.</div></div>
-</div></section>
-</main>
-
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173f25">
+  <title>VOFA Member Registration</title>
+  <style>
+    :root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#18221a;background:#f7f6f1;line-height:1.55;font-synthesis:none}
+    *{box-sizing:border-box}body{margin:0}.band{padding:clamp(22px,5vw,48px) 16px}.header{background:#173f25;color:#f3f6ef}.wrap{max-width:820px;margin:auto}h1,h2{line-height:1.15}h1{font-size:clamp(30px,5vw,44px);margin:0}h1 span{color:#e8b62c}.header p{margin:8px 0 0;color:#d4dfd1}.card{background:#fff;border:1px solid #dfe3d8;border-radius:14px;padding:clamp(16px,3vw,28px)}h2{font-size:clamp(24px,3vw,32px);margin:0 0 8px}.lede,.hint{color:#5b675d}.lede{margin:0 0 20px}.notice{border-left:4px solid #e8b62c;background:#fff8e1;padding:12px 14px;border-radius:7px;margin:0 0 18px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}fieldset{border:0;padding:0;margin:0 0 22px}legend{font-weight:700;color:#1f5c34;border-bottom:2px solid #dfe3d8;width:100%;padding-bottom:8px;margin-bottom:12px}.full{grid-column:1/-1}label{display:block;font-weight:650;font-size:14px;margin-bottom:4px}.req{color:#b3261e}input,select{width:100%;min-height:44px;border:1px solid #cbd2c8;border-radius:8px;padding:10px 12px;font:inherit;background:#fff;color:#18221a}input:focus,select:focus,button:focus-visible{outline:3px solid #e8b62c;outline-offset:2px}.consent{display:flex;align-items:flex-start;gap:10px;font-weight:400;font-size:14px}.consent input{width:22px;height:22px;min-height:22px;flex:none;margin:2px 0 0}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}button{border:1px solid #1f5c34;border-radius:9px;background:#1f5c34;color:#fff;padding:11px 18px;min-height:46px;font:600 16px inherit;cursor:pointer}button:disabled{opacity:.6;cursor:wait}.status{margin-top:14px;padding:12px 14px;border-radius:8px;font-weight:600}.success{background:#e3f2e6;color:#1f5c34}.error{background:#fdecea;color:#9e211b}.hint{font-size:13px;margin:5px 0 0}.footer{font-size:13px;color:#5b675d;margin:18px 0 0}.hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}@media(max-width:600px){.grid{grid-template-columns:1fr}.full{grid-column:auto}}
+  </style>
+</head>
+<body>
+  <header class="band header"><div class="wrap">
+    <h1>VOFA <span>Member Registration</span></h1>
+    <p>Complete this form once to share your details with the VOFA register keeper.</p>
+  </div></header>
+  <main class="band"><div class="wrap">
+    <h2>Member details</h2>
+    <p class="lede">Required fields are marked <span class="req">*</span>. Please enter your own details and submit only once.</p>
+    <div class="notice"><strong>Privacy:</strong> Your submission is sent to the register keeper’s private Google Sheet, not published in this GitHub repository. Your details are used for VOFA registration and funding applications. Do not submit unless you agree below.</div>
+    <form id="memberForm" class="card" method="post" target="submitFrame">
+      <fieldset><legend>Personal details</legend><div class="grid">
+        <div class="full"><label for="name">Full name <span class="req">*</span></label><input id="name" name="name" autocomplete="name" required maxlength="120"></div>
+        <div><label for="position">Position in group</label><input id="position" name="position" placeholder="e.g. Chair, Member" maxlength="80"></div>
+        <div><label for="idNo">National ID number <span class="req">*</span></label><input id="idNo" name="idNo" inputmode="numeric" autocomplete="off" required maxlength="30"></div>
+        <div><label for="gender">Gender</label><select id="gender" name="gender"><option value="">Select</option><option>Female</option><option>Male</option><option>Other</option><option>Prefer not to say</option></select></div>
+        <div><label for="dob">Date of birth</label><input id="dob" name="dob" type="date"></div>
+        <div><label for="phone">Phone number <span class="req">*</span></label><input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="07XX XXX XXX" required maxlength="30"></div>
+        <div><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" maxlength="160"></div>
+      </div></fieldset>
+      <fieldset><legend>Location</legend><div class="grid">
+        <div><label for="county">County</label><input id="county" name="county" maxlength="100"></div>
+        <div><label for="subCounty">Sub-county</label><input id="subCounty" name="subCounty" maxlength="100"></div>
+        <div><label for="ward">Ward</label><input id="ward" name="ward" maxlength="100"></div>
+        <div><label for="landmark">Landmark</label><input id="landmark" name="landmark" maxlength="160"></div>
+        <div><label for="postalAddress">Postal address (P.O. Box)</label><input id="postalAddress" name="postalAddress" maxlength="100"></div>
+        <div><label for="postalCode">Postal code</label><input id="postalCode" name="postalCode" inputmode="numeric" maxlength="20"></div>
+      </div></fieldset>
+      <fieldset><legend>Business</legend><div class="grid">
+        <div><label for="business">Business type</label><input id="business" name="business" placeholder="e.g. Agro-business" maxlength="120"></div>
+        <div><label for="activity">Main activity</label><input id="activity" name="activity" placeholder="e.g. Soya processing" maxlength="160"></div>
+        <div><label for="annualTurnover">Annual turnover (KES)</label><input id="annualTurnover" name="annualTurnover" inputmode="decimal" type="number" min="0" step="0.01"></div>
+        <div><label for="projectedTurnover">Projected turnover (KES)</label><input id="projectedTurnover" name="projectedTurnover" inputmode="decimal" type="number" min="0" step="0.01"></div>
+        <div><label for="actualEmployees">Current employees</label><input id="actualEmployees" name="actualEmployees" inputmode="numeric" type="number" min="0" step="1"></div>
+        <div><label for="projectedEmployees">Projected employees</label><input id="projectedEmployees" name="projectedEmployees" inputmode="numeric" type="number" min="0" step="1"></div>
+      </div></fieldset>
+      <div><label for="groupCode">Group access code <span class="req">*</span></label><input id="groupCode" name="groupCode" type="password" autocomplete="off" required maxlength="80" aria-describedby="codeHint"><p class="hint" id="codeHint">Ask the register keeper for the code. It is not your National ID or phone number.</p></div>
+      <div style="margin-top:20px"><label class="consent"><input type="checkbox" name="consent" value="yes" required><span>I agree that VOFA may keep these details and share them with prospective funders and partners for financing purposes, in line with the Kenya Data Protection Act, 2019. <span class="req">*</span></span></label></div>
+      <div class="actions"><button id="submitBtn" type="submit">Submit my details</button></div>
+      <div id="status" role="status" aria-live="polite"></div>
+      <p class="footer">The register is limited to 30 member submissions. Contact the register keeper if you need to correct a submission.</p>
+    </form>
+    <iframe id="submitFrame" name="submitFrame" title="Submission response" class="hidden"></iframe>
+  </div></main>
 <script>
-{
-const F=['name','position','idNo','gender','dob','phone','email','county','subCounty','ward','landmark','postalAddress','postalCode','business','activity','annualTurnover','projectedTurnover','actualEmployees','projectedEmployees'];
-const LABELS={name:'Name',position:'Position',idNo:'ID No',gender:'Gender',dob:'Date of Birth',phone:'Phone Number',email:'Email',county:'County',subCounty:'Sub-County',ward:'Ward',landmark:'Landmark',postalAddress:'Postal Address',postalCode:'Postal Code',business:'Business',activity:'Activity',annualTurnover:'Annual Turnover (KES)',projectedTurnover:'Projected Turnover (KES)',actualEmployees:'Actual Employees',projectedEmployees:'Projected Employees'};
-const NUM=['annualTurnover','projectedTurnover','actualEmployees','projectedEmployees'];
-const $=id=>document.getElementById(id);
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const num=v=>{const n=parseFloat(String(v??'').replace(/[^0-9.\-]/g,''));return isFinite(n)?n:0};
-const kes=n=>Math.round(n).toLocaleString('en-KE');
-let db=null,user=null,admin=false,myId=null,members=[],editId=null,unsub=null;
-
-function msg(el,text,ok){el.innerHTML='';const d=document.createElement('div');d.className='msg '+(ok?'ok':'err');d.textContent=text;el.appendChild(d)}
-
-/* routing */
-function route(){const h=location.hash==='#members'&&admin?'members':'register';
-  $('view-register').classList.toggle('hidden',h!=='register');$('view-members').classList.toggle('hidden',h!=='members');
-  $('nav-register').toggleAttribute('aria-current',h==='register');if(h==='register')$('nav-register').setAttribute('aria-current','page');
-  $('nav-members').toggleAttribute('aria-current',false);if(h==='members')$('nav-members').setAttribute('aria-current','page');}
-addEventListener('hashchange',route);route();
-
-/* paste parser */
-const KEYMAP={'name':'name','full name':'name','position':'position','id no':'idNo','id number':'idNo','id':'idNo','national id':'idNo','gender':'gender','sex':'gender','date of birth':'dob','dob':'dob','phone number':'phone','phone':'phone','tel':'phone','email':'email','e-mail':'email','county':'county','sub-county':'subCounty','sub county':'subCounty','subcounty':'subCounty','ward':'ward','landmark':'landmark','postal address':'postalAddress','p.o. box':'postalAddress','postal code':'postalCode','code':'postalCode','business':'business','activity':'activity','annual turnover':'annualTurnover','projected turnover':'projectedTurnover','actual employees':'actualEmployees','employees':'actualEmployees','projected employees':'projectedEmployees'};
-function toISO(d){const m=String(d).trim().match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/);if(m)return `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;return /^\d{4}-\d{2}-\d{2}$/.test(d)?d:''}
-$('pasteBtn').addEventListener('click',()=>{
-  let n=0;for(const line of $('pasteText').value.split(/\r?\n/)){
-    const m=line.replace(/[*_~]/g,'').match(/^\s*([^:]{2,30}):\s*(.*)$/);if(!m)continue;
-    const k=KEYMAP[m[1].trim().toLowerCase()];const v=m[2].trim();if(!k||!v)continue;
-    if(k==='dob'){$('dob').value=toISO(v)}else if(k==='gender'){const g=v.toLowerCase().startsWith('f')?'Female':v.toLowerCase().startsWith('m')?'Male':'Other';$('gender').value=g}else $(k).value=v;n++}
-  $('pasteMsg').textContent=n?`Filled ${n} field${n>1?'s':''}. Check them, tick consent, then save.`:'No fields recognised — check the reply uses "Label: value" lines.';
-  if(n)$('name').focus();});
-
-/* form */
-function readForm(){const o={};for(const k of F){let v=$(k).value.trim();if(NUM.includes(k))v=v?num(v):'';o[k]=v}return o}
-function fillForm(o){for(const k of F)$(k).value=o?.[k]??'';$('consent').checked=!!o?.consent}
-function clearForm(){fillForm(null);editId=null;$('formTitle').textContent='Register a member';$('saveBtn').textContent='Save member';$('cancelEdit').classList.add('hidden');$('pasteText').value='';$('pasteMsg').textContent=''}
-$('clearBtn').addEventListener('click',()=>{clearForm();$('formMsg').innerHTML=''});
-$('cancelEdit').addEventListener('click',()=>{clearForm();location.hash='#members'});
-
-$('f').addEventListener('submit',async e=>{
-  e.preventDefault();const o=readForm();const box=$('formMsg');
-  const miss=[];if(!o.name)miss.push('full name');if(!o.idNo)miss.push('ID number');if(!o.phone)miss.push('phone number');
-  if(miss.length)return msg(box,'Please add: '+miss.join(', ')+'.',false);
-  if(!$('consent').checked)return msg(box,'Please confirm the member’s consent before saving.',false);
-  if(!db)return msg(box,'The register is not connected, so this cannot be saved. Open the page while signed in to Claude.',false);
-  const dupe=members.find(m=>m.idNo&&String(m.idNo)===String(o.idNo)&&m._id!==editId);
-  if(dupe&&!box.dataset.confirmDupe){box.dataset.confirmDupe='1';return msg(box,`ID ${o.idNo} is already registered (${dupe.name}). Press Save again to save anyway.`,false)}
-  delete box.dataset.confirmDupe;
-  const id=editId||(admin?'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6):myId);
-  if(!id)return msg(box,'Could not identify you to save this entry.',false);
-  const prev=members.find(m=>m._id===id);
-  const rec={...o,consent:true,updatedAt:new Date().toISOString(),createdAt:prev?.createdAt||new Date().toISOString(),source:admin?'entered by admin':'self-registered'};
-  $('saveBtn').disabled=true;
-  try{await db.doc('members/'+id).set(rec);
-    msg(box,`${o.name} ${editId?'updated':'saved'}.`,true);const wasEdit=!!editId;clearForm();if(wasEdit)location.hash='#members';
-    if(!admin){fillForm(rec);$('formTitle').textContent='Your details';$('saveBtn').textContent='Update my details'}}
-  catch(err){msg(box,'Could not save: '+(err?.message||'permission refused')+'.',false)}
-  finally{$('saveBtn').disabled=false}});
-
-/* table + totals */
-function render(){
-  const q=$('q').value.trim().toLowerCase();
-  const rows=members.filter(m=>!q||F.some(k=>String(m[k]??'').toLowerCase().includes(q))).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
-  $('tbody').innerHTML=rows.map(m=>`<tr><td><b>${esc(m.name)}</b></td><td>${esc(m.position)}</td><td>${esc(m.idNo)}</td><td>${esc(m.gender)}</td><td>${esc(m.phone)}</td><td>${esc([m.county,m.ward].filter(Boolean).join(' / '))}</td><td>${esc(m.activity)}</td><td class="n">${m.annualTurnover!==''&&m.annualTurnover!=null?kes(num(m.annualTurnover)):''}</td><td class="n">${m.projectedTurnover!==''&&m.projectedTurnover!=null?kes(num(m.projectedTurnover)):''}</td><td class="n">${esc(m.actualEmployees)} → ${esc(m.projectedEmployees)}</td><td><div class="row" style="gap:6px;flex-wrap:nowrap"><button class="ghost" data-edit="${esc(m._id)}">Edit</button><button class="danger" data-del="${esc(m._id)}">Delete</button></div></td></tr>`).join('');
-  $('emptyTbl').classList.toggle('hidden',rows.length>0);
-  if(members.length&&!rows.length)$('emptyTbl').textContent='No members match your search.';else $('emptyTbl').textContent='No members saved yet. Register the first one, or paste a WhatsApp reply.';
-  const t=members.reduce((a,m)=>{a.turn+=num(m.annualTurnover);a.proj+=num(m.projectedTurnover);a.jobs+=num(m.actualEmployees);a.pjobs+=num(m.projectedEmployees);const g=String(m.gender||'').toLowerCase();if(g==='female')a.f++;else if(g==='male')a.m++;return a},{turn:0,proj:0,jobs:0,pjobs:0,f:0,m:0});
-  const growth=t.turn?Math.round((t.proj-t.turn)/t.turn*100):0;
-  const cards=[['hero',members.length,'members registered'],['',`${t.f} F · ${t.m} M`,'gender split'],['','KES '+kes(t.turn),'combined annual turnover'],['','KES '+kes(t.proj),`projected turnover${t.turn?` (${growth>=0?'+':''}${growth}%)`:''}`],['',`${kes(t.jobs)} → ${kes(t.pjobs)}`,'jobs now → projected']];
-  $('totals').innerHTML=cards.map(c=>`<div class="tot ${c[0]}"><b>${esc(c[1])}</b><small>${esc(c[2])}</small></div>`).join('');}
-$('q').addEventListener('input',render);
-let pendingDel=null;
-$('tbody').addEventListener('click',async e=>{
-  const ed=e.target.closest('[data-edit]'),dl=e.target.closest('[data-del]');
-  if(ed){const m=members.find(x=>x._id===ed.dataset.edit);if(!m)return;editId=m._id;fillForm(m);$('formTitle').textContent='Edit '+(m.name||'member');$('saveBtn').textContent='Save changes';$('cancelEdit').classList.remove('hidden');$('formMsg').innerHTML='';location.hash='#register';scrollTo(0,0)}
-  if(dl){const id=dl.dataset.del;if(pendingDel!==id){pendingDel=id;dl.textContent='Confirm';setTimeout(()=>{if(pendingDel===id){pendingDel=null;render()}},4000);return}
-    pendingDel=null;try{await db.doc('members/'+id).delete()}catch(err){msg($('exportMsg'),'Could not delete: '+(err?.message||'refused'),false)}}});
-
-/* export */
-const HEAD=F.map(k=>LABELS[k]).concat(['Consent given','Date registered']);
-const rowVals=m=>F.map(k=>m[k]??'').concat([m.consent?'Yes':'No',(m.createdAt||'').slice(0,10)]);
-const sorted=()=>[...members].sort((a,b)=>String(a.name).localeCompare(String(b.name)));
-const csvCell=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
-$('dlCsv').addEventListener('click',async()=>{
-  if(!members.length)return msg($('exportMsg'),'There are no members to export yet.',false);
-  const csv='﻿'+[HEAD,...sorted().map(rowVals)].map(r=>r.map(csvCell).join(',')).join('\r\n');
-  const dl=await claude.use('downloads');
-  if(!dl)return msg($('exportMsg'),'Download is not available here — use Copy table and paste into Excel.',false);
-  try{await dl.save({filename:`VOFA_Members_${new Date().toISOString().slice(0,10)}.csv`,data:csv});msg($('exportMsg'),'Download started — open the file in Excel.',true)}
-  catch(err){msg($('exportMsg'),'Download was not completed. You can use Copy table instead.',false)}});
-$('copyTsv').addEventListener('click',async()=>{
-  if(!members.length)return msg($('exportMsg'),'There are no members to copy yet.',false);
-  const tsv=[HEAD,...sorted().map(rowVals)].map(r=>r.map(v=>String(v).replace(/[\t\n]/g,' ')).join('\t')).join('\n');
-  try{await navigator.clipboard.writeText(tsv);msg($('exportMsg'),`Copied ${members.length} members — paste into cell A1 of an Excel or Google sheet.`,true)}
-  catch{msg($('exportMsg'),'Copy was blocked by the browser. Use Download instead.',false)}});
-
-/* connect */
-(async()=>{
-  const timer=setTimeout(()=>{if(!db)$('connNote').textContent='Still connecting… if this stays, sign in to Claude and reload.'},10000);
-  db=await claude.use('db');user=await claude.use('user');clearTimeout(timer);
-  if(!db){$('connNote').textContent='Saving is unavailable: open this page while signed in to Claude.';return}
-  admin=(await user?.canEdit())??false;try{myId=(await user?.me())?.id||(await user?.id())}catch{}
-  if(admin){$('connNote').innerHTML='';$('connNote').className='notice';$('connNote').textContent='You are the register keeper: entries you save are added to the list under “Members & export”.';$('nav-members').classList.remove('hidden');
-    unsub=db.collection('members').onSnapshot(snap=>{const docs=snap?.docs??snap??[];members=docs.map(d=>({...(typeof d.data==='function'?d.data():d.data??d),_id:d.id}));render()},err=>msg($('exportMsg'),'Could not load members: '+(err?.message||'error'),false));
-    render();route();}
-  else{$('connNote').textContent='Your details are visible only to the VOFA register keeper.';
-    if(myId){try{const s=await db.doc('members/'+myId).get();const d=s&&(typeof s.data==='function'?s.data():s.data);if(d){fillForm(d);$('formTitle').textContent='Your details';$('saveBtn').textContent='Update my details'}}catch{}}}
-})();
-}
+  // Set this to the deployed Google Apps Script Web App URL; see SETUP.md.
+  const SUBMISSION_ENDPOINT = 'PASTE_YOUR_APPS_SCRIPT_WEB_APP_URL_HERE';
+  const form = document.getElementById('memberForm');
+  const statusBox = document.getElementById('status');
+  const submitBtn = document.getElementById('submitBtn');
+  const frame = document.getElementById('submitFrame');
+  let waiting = false;
+  function showStatus(text, ok) {
+    statusBox.className = 'status ' + (ok ? 'success' : 'error');
+    statusBox.textContent = text;
+  }
+  form.addEventListener('submit', event => {
+    if (SUBMISSION_ENDPOINT.startsWith('PASTE_')) {
+      event.preventDefault();
+      showStatus('This form is not connected yet. The register keeper must finish the one-time setup described in SETUP.md.', false);
+      return;
+    }
+    event.preventDefault();
+    if (!form.reportValidity() || waiting) return;
+    form.action = SUBMISSION_ENDPOINT;
+    waiting = true;
+    submitBtn.disabled = true;
+    showStatus('Submitting securely… please keep this page open.', true);
+    HTMLFormElement.prototype.submit.call(form);
+  });
+  window.addEventListener('message', event => {
+    if (event.source !== frame.contentWindow || event.data?.type !== 'vofa-registration-result') return;
+    waiting = false;
+    submitBtn.disabled = false;
+    showStatus(String(event.data.message || (event.data.ok ? 'Submission received.' : 'Submission was not accepted. Please contact the register keeper.')), !!event.data.ok);
+    if (event.data.ok) { form.reset(); window.scrollTo({top: 0, behavior: 'smooth'}); }
+  });
 </script>
-</body></html>
+</body>
+</html>
